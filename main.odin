@@ -42,26 +42,29 @@ run :: proc(res: ^int) -> Error {
 		append(&ids, id)
 	}
 
-	highest: Id_Count
-	higher: Id_Count
-	high: Id_Count
+	lowest: Id_Count
+	lowest.Count = 0xffffffff
+	lower: Id_Count
+	lower.Count = 0xffffffff
+	low: Id_Count
+	low.Count = 0xffffffff
 
 	id_counts := make(map[int]int, len(ids))
 	for id in ids {
 		count, ok := id_counts[id]
 		if !ok {
 			id_counts[id] = 1
-			update_mode(&highest, &higher, &high, Id_Count{ID = id, Count = 1})
 			continue
 		}
 
 		id_counts[id] += 1
-		update_mode(&highest, &higher, &high, Id_Count{ID = id, Count = id_counts[id]})
 	}
 
-	fmt.println(highest, higher, high)
+	for id, count in id_counts {
+		update_mode_lowest(&lowest, &lower, &low, Id_Count{ID = id, Count = count})
+	}
 
-	res^ = highest.ID * higher.ID * high.ID
+	res^ = lowest.ID * lower.ID * low.ID
 	return 0
 }
 
@@ -79,4 +82,25 @@ update_mode :: proc(highest, higher, high: ^Id_Count, incoming: Id_Count) {
 	if high.Count < incoming.Count {
 		high^ = incoming
 	}
+}
+
+update_mode_lowest :: proc(lowest, lower, low: ^Id_Count, incoming: Id_Count) {
+	if incoming.Count > low.Count {
+		return
+	}
+
+	if incoming.Count > lower.Count {
+		low^ = incoming
+		return
+	}
+
+	low^ = lower^
+
+	if incoming.Count > lowest.Count {
+		lower^ = incoming
+		return
+	}
+
+	lower^ = lowest^
+	lowest^ = incoming
 }
