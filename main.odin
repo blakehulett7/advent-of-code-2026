@@ -65,19 +65,24 @@ find_highest_no_parse_v2 :: proc(res: ^int) -> Error {
 }
 
 update_mode :: proc(highest, higher, high: ^Id_Count, incoming: Id_Count) {
-	if highest.Count < incoming.Count {
-		highest^ = incoming
+	if incoming.Count < high.Count {
 		return
 	}
 
-	if higher.Count < incoming.Count {
+	if incoming.Count < higher.Count {
+		high^ = incoming
+		return
+	}
+
+	high^ = higher^
+
+	if incoming.Count < highest.Count {
 		higher^ = incoming
 		return
 	}
 
-	if high.Count < incoming.Count {
-		high^ = incoming
-	}
+	higher^ = highest^
+	highest^ = incoming
 }
 
 find_lowest_no_parse_v2 :: proc(res: ^int) -> Error {
