@@ -1,6 +1,6 @@
 package main
 
-import "./metrics"
+import "../metrics"
 import "core:fmt"
 import "core:os"
 import "core:slice"

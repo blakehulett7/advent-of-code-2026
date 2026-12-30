@@ -1,6 +1,6 @@
 package main
 
-import "./metrics"
+import "../metrics"
 import "core:fmt"
 import "core:os"
 import "core:slice"
@@ -52,7 +52,7 @@ find_highest_no_map_v3 :: proc(res: ^int) -> Error {
 
 	id_counts: [1000]int
 	{
-		metrics.profile("aggegrate counts")
+		metrics.profile("aggegrate and  counts")
 		for id in ids {
 			id_counts[id] += 1
 			update_mode(&highest, &higher, &high, Id_Count{ID = id, Count = id_counts[id]})
