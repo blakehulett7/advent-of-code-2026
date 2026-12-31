@@ -6,10 +6,50 @@ import "core:fmt"
 import "core:unicode/utf8"
 
 input :: "brrgoooogrovgvrovoobovrrorogbbvbovrvvoobgvobrvorgbvorgbvooorrbbvbboorvrbrbbgoogorvogrgvvobvbovogvrogooobbgoggroorrobrvobvbborbboovobvgvgvobovrrovvgggrorobvrggorgoggrrovobgrborrorggrgvoborrbggvorgvgooobooogbrrgvvvgbovvbgrgobrvvogbrvvoggvgogbogbogvbrvorbvorvoobobvgobvgbvrgorbobrogggrgogovrobbrgrgrgogbgogvovbvboorgbvgbvvbogvrgggvorvoggvbrrrrgbvbgbboobborbovgogvoobgbgrborgooogvvrrbvovobbvgvgvbovovgbrvbggvrogrovvbgbvbgobobbrbrorrbobvbbgorogggoggggovrbbobvvrvvbbrogobgvrvrbrvgvvggoorrbbogbvrrrbbogrggoborgrobvoobbgvbgbgogvvbvbvbvrrvorbrbbbggvgbggggbvobobogrvvbrgrobvvgoggbbvrgbbrogrooobvoogoovbvovbvobovbgoobvogvovborvrvrorgooorbogggoooggogbrvvgovrbbvborovbbvrrbvvgoggrgvoggbrbobgoggorgbgvgggooovooroorobgooggbobogvoooggogorggorgovgovgoboooggbgoggbgogobrggrovgbrovrgvovvvorogoobgovbrvvogbvbrgborooogrbbovgrbborvorgvgbbooogrvgborvbgvvvrrboorggoggrorogbvroggobovvgbgvvbgrvrobovvrggbovvvrobboogovvgbgogvgbbgobbbbgbg"
-
+code_to_distance_table: [128]int = {}
 main :: proc() {
+	code_to_distance_table['r'] = 0
+	code_to_distance_table['o'] = 1
+	code_to_distance_table['y'] = 2
+	code_to_distance_table['g'] = 3
+	code_to_distance_table['b'] = 4
+	code_to_distance_table['v'] = 5
+
+	if len(input) == 0 {
+		return
+	}
+
 	main_v1()
+	main_v2()
+	main_v1()
+	main_v2()
 }
+
+main_v2 :: proc() {
+	metrics.begin_profiler()
+
+	distance_traveled: int
+	runes := utf8.string_to_runes(input)
+
+	{
+		metrics.profile("calc loop")
+		start := code_to_distance_table[runes[0]]
+		distance_traveled += start
+
+		for i := 1; i < len(runes); i += 1 {
+			waypoint := code_to_distance_table[runes[i]]
+			distance := waypoint - start
+			if distance < 1 do distance += 6
+			distance_traveled += distance
+			start = waypoint
+		}
+	}
+
+	if distance_traveled < 0 {
+		fmt.println("negative")
+	}
+}
+
 
 main_v1 :: proc() {
 	metrics.begin_profiler()
